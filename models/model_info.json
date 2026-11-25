@@ -1,0 +1,90 @@
+{
+    "best_model": "Random Forest",
+    "features": [
+        "age",
+        "bmi",
+        "children",
+        "sex_male",
+        "smoker_yes",
+        "region_northwest",
+        "region_southeast",
+        "region_southwest"
+    ],
+    "metrics": {
+        "Linear Regression": {
+            "RMSE": 6282.5818,
+            "R2": 0.7693,
+            "r": 0.8857
+        },
+        "Decision Tree": {
+            "RMSE": 4680.4132,
+            "R2": 0.872,
+            "r": 0.9338
+        },
+        "Random Forest": {
+            "RMSE": 4638.4928,
+            "R2": 0.8743,
+            "r": 0.9359
+        }
+    },
+    "metrics_baseline": {
+        "Linear Regression": {
+            "RMSE": 6240.2059,
+            "R2": 0.7724,
+            "r": 0.886
+        },
+        "Decision Tree": {
+            "RMSE": 6203.9647,
+            "R2": 0.7751,
+            "r": 0.8854
+        },
+        "Random Forest": {
+            "RMSE": 4840.4026,
+            "R2": 0.8631,
+            "r": 0.9291
+        }
+    },
+    "cv_scores": {
+        "Linear Regression": {
+            "CV_R2": 0.7236,
+            "CV_RMSE": 6023.1898,
+            "n_kandidat": 134
+        },
+        "Decision Tree": {
+            "CV_R2": 0.8385,
+            "CV_RMSE": 4514.4295,
+            "n_kandidat": 900
+        },
+        "Random Forest": {
+            "CV_R2": 0.8464,
+            "CV_RMSE": 4392.3254,
+            "n_kandidat": 80
+        }
+    },
+    "best_params": {
+        "Linear Regression": {
+            "reg": "Lasso",
+            "reg__alpha": 100,
+            "reg__fit_intercept": true
+        },
+        "Decision Tree": {
+            "criterion": "squared_error",
+            "max_depth": 5,
+            "min_samples_leaf": 1,
+            "min_samples_split": 20
+        },
+        "Random Forest": {
+            "n_estimators": 100,
+            "min_samples_split": 5,
+            "min_samples_leaf": 8,
+            "max_features": 0.8,
+            "max_depth": 5,
+            "bootstrap": true
+        }
+    },
+    "n_data": 1337,
+    "n_train": 935,
+    "n_test": 402,
+    "avg_charges": 13279.12,
+    "smoker_pct": 20.49
+}

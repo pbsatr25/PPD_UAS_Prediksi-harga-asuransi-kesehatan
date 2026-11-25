@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Hasil Prediksi Biaya Asuransi</title>
+  {% include 'base_style.html' %}
+</head>
+<body>
+  <div class="sidebar">
+    <h2>INSURANCE<br>PREDICTION</h2>
+    <hr>
+    <a href="/asuransi/">&#9632; Dashboard</a>
+  </div>
+  <div class="main">
+    <h1>Hasil Prediksi Biaya Asuransi</h1>
+    <div class="row">
+      <div class="panel">
+        <h3>Data Input</h3>
+        <table>
+          <tr><td>Umur</td><td>{{ age }} tahun</td></tr>
+          <tr><td>Jenis Kelamin</td><td>{{ sex }}</td></tr>
+          <tr><td>BMI</td><td>{{ bmi }} ({{ bmi_cat }})</td></tr>
+          <tr><td>Jumlah Anak</td><td>{{ children }}</td></tr>
+          <tr><td>Perokok</td><td>{{ smoker }}</td></tr>
+          <tr><td>Wilayah</td><td>{{ region }}</td></tr>
+        </table>
+      </div>
+      <div class="panel result-box">
+        <h3>Estimasi Biaya Asuransi per Tahun</h3>
+        <div class="price">$ {{ prediction }}</div>
+        <p class="note">Diprediksi menggunakan model {{ info.best_model }}
+          (R&sup2; = {{ info.metrics[info.best_model].R2 }})</p>
+        <a href="/asuransi/" class="btn">&larr; Prediksi Lagi</a>
+      </div>
+    </div>
+    <footer>Praktikum Penambangan Data &ndash; Model Deployment dengan Flask</footer>
+  </div>
+</body>
+</html>

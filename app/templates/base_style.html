@@ -1,0 +1,32 @@
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; display: flex; background: #f4f6fb; color: #444; }
+  .sidebar { width: 220px; min-height: 100vh; background: linear-gradient(180deg, #4e73df 10%, #224abe 100%); color: #fff; padding: 24px 16px; }
+  .sidebar h2 { font-size: 15px; text-align: center; letter-spacing: 1px; margin: 0 0 16px; }
+  .sidebar hr { border: 0; border-top: 1px solid rgba(255,255,255,.3); }
+  .sidebar a { color: #fff; text-decoration: none; display: block; padding: 8px 4px; font-size: 14px; }
+  .main { flex: 1; padding: 28px 32px; }
+  h1 { font-size: 22px; color: #5a5c69; margin: 0 0 20px; }
+  h3 { font-size: 16px; color: #4e73df; margin: 0 0 12px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+  .card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); border-left: 4px solid #4e73df; }
+  .card .label { font-size: 12px; font-weight: bold; color: #4e73df; text-transform: uppercase; }
+  .card .value { font-size: 20px; font-weight: bold; margin-top: 6px; color: #5a5c69; }
+  .card.green { border-left-color: #1cc88a; } .card.green .label { color: #1cc88a; }
+  .card.orange { border-left-color: #f6c23e; } .card.orange .label { color: #d4a017; }
+  .card.red { border-left-color: #e74a3b; } .card.red .label { color: #e74a3b; }
+  .panel { background: #fff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #eee; text-align: left; }
+  th { background: #f8f9fc; color: #4e73df; }
+  tr.best td { background: #eafaf3; font-weight: bold; }
+  label { font-size: 13px; display: block; margin: 10px 0 4px; }
+  input, select { width: 100%; padding: 8px; border: 1px solid #d1d3e2; border-radius: 5px; font-size: 14px; }
+  .btn { background: #4e73df; color: #fff; border: none; padding: 9px 18px; border-radius: 5px; cursor: pointer; margin-top: 16px; font-size: 14px; text-decoration: none; display: inline-block; }
+  .btn.grey { background: #858796; }
+  .result-box { text-align: center; padding: 30px; }
+  .result-box .price { font-size: 40px; font-weight: bold; color: #1cc88a; margin: 10px 0; }
+  .note { font-size: 12px; color: #858796; }
+  footer { text-align: center; font-size: 12px; color: #858796; margin-top: 10px; }
+</style>

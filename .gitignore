@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Model baseline (8 MB, bisa dibuat ulang dengan: python src/train_baseline.py)
+models/asuransi_model_baseline.model
+
+# Environment / secret
+.env
+
+# Editor & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

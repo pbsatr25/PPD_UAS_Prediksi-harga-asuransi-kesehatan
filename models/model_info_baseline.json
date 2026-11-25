@@ -1,0 +1,35 @@
+{
+    "best_model": "Random Forest",
+    "features": [
+        "age",
+        "bmi",
+        "children",
+        "sex_male",
+        "smoker_yes",
+        "region_northwest",
+        "region_southeast",
+        "region_southwest"
+    ],
+    "metrics": {
+        "Linear Regression": {
+            "RMSE": 6240.2059,
+            "R2": 0.7724,
+            "r": 0.886
+        },
+        "Decision Tree": {
+            "RMSE": 6203.9647,
+            "R2": 0.7751,
+            "r": 0.8854
+        },
+        "Random Forest": {
+            "RMSE": 4840.4026,
+            "R2": 0.8631,
+            "r": 0.9291
+        }
+    },
+    "n_data": 1337,
+    "n_train": 935,
+    "n_test": 402,
+    "avg_charges": 13279.12,
+    "smoker_pct": 20.49
+}
