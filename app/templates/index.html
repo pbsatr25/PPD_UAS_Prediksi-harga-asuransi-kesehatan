@@ -3,75 +3,137 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard Prediksi Biaya Asuransi</title>
+  <title>Prediksi Biaya Asuransi Kesehatan</title>
   {% include 'base_style.html' %}
 </head>
 <body>
-  <div class="sidebar">
-    <h2>INSURANCE<br>PREDICTION</h2>
-    <hr>
-    <a href="/asuransi/">&#9632; Dashboard</a>
-  </div>
-  <div class="main">
-    <h1>Dashboard Prediksi Biaya Asuransi Kesehatan</h1>
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="/asuransi/">Prediksi Asuransi<small>Biaya kesehatan per tahun</small></a>
+  </header>
 
-    <div class="cards">
-      <div class="card"><div class="label">Jumlah Data</div><div class="value">{{ info.n_data }}</div></div>
-      <div class="card green"><div class="label">Rata-rata Biaya</div><div class="value">$ {{ "{:,.2f}".format(info.avg_charges) }}</div></div>
-      <div class="card orange"><div class="label">Persentase Perokok</div><div class="value">{{ info.smoker_pct }}%</div></div>
-      <div class="card red"><div class="label">Model Terbaik</div><div class="value">{{ info.best_model }}</div></div>
+  <section class="hero">
+    <h1>Berapa biaya asuransi kesehatanmu tahun ini?</h1>
+    <div class="stats">
+      <div class="stat"><b>{{ "{:,}".format(info.n_data) }}</b><span>data peserta</span></div>
+      <div class="stat"><b>${{ "{:,.0f}".format(info.avg_charges) }}</b><span>rata-rata biaya</span></div>
+      <div class="stat"><b>{{ info.smoker_pct }}%</b><span>peserta perokok</span></div>
     </div>
+  </section>
 
-    <div class="row">
-      <div class="panel">
-        <h3>Perbandingan Performa Model (Data Uji: {{ info.n_test }} data)</h3>
-        <table>
-          <tr><th>Model</th><th>RMSE Default</th><th>RMSE Tuning</th><th>R&sup2; Default</th><th>R&sup2; Tuning</th><th>CV R&sup2;</th></tr>
+  <main class="grid">
+    <section class="card span-7" id="form" aria-labelledby="form-title">
+      <h2 id="form-title">Hitung estimasi biaya</h2>
+      <p class="sub">Isi data dirimu. Hasilnya keluar dalam hitungan detik.</p>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+      <form action="/asuransi/result/" method="POST">
+        <div class="fields">
+          <div>
+            <label for="age">Umur</label>
+            <input type="number" id="age" name="age" min="18" max="100" required>
+          </div>
+          <div>
+            <label for="children">Jumlah anak</label>
+            <input type="number" id="children" name="children" min="0" max="10" value="0" required>
+          </div>
+
+          <fieldset class="full">
+            <legend>Jenis kelamin</legend>
+            <div class="seg">
+              <label><input type="radio" name="sex" value="female" required><span>Perempuan</span></label>
+              <label><input type="radio" name="sex" value="male"><span>Laki-laki</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="full">
+            <legend>BMI <span class="hint">&mdash; isi tinggi &amp; berat, BMI terhitung otomatis</span></legend>
+            <div class="bmi-calc">
+              <div>
+                <label for="tinggi">Tinggi (cm)</label>
+                <input type="number" id="tinggi" min="100" max="250" step="0.1">
+              </div>
+              <div>
+                <label for="berat">Berat (kg)</label>
+                <input type="number" id="berat" min="20" max="300" step="0.1">
+              </div>
+              <div>
+                <label for="bmi">BMI</label>
+                <input type="number" id="bmi" name="bmi" step="0.01" min="10" max="60" required>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="full">
+            <legend>Merokok?</legend>
+            <div class="seg">
+              <label><input type="radio" name="smoker" value="no" checked><span>Tidak</span></label>
+              <label><input type="radio" name="smoker" value="yes"><span>Ya</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="full">
+            <legend>Wilayah tempat tinggal</legend>
+            <div class="seg">
+              <label><input type="radio" name="region" value="northeast" required><span>Northeast</span></label>
+              <label><input type="radio" name="region" value="northwest"><span>Northwest</span></label>
+              <label><input type="radio" name="region" value="southeast"><span>Southeast</span></label>
+              <label><input type="radio" name="region" value="southwest"><span>Southwest</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="actions">
+          <button type="reset" class="btn ghost">Kosongkan</button>
+          <button type="submit" class="btn">Hitung estimasi</button>
+        </div>
+      </form>
+      <script>
+        // tinggi & berat tidak punya name, jadi tidak ikut dikirim; server hanya menerima BMI
+        function hitungBmi() {
+          const m = document.getElementById('tinggi').value / 100;
+          const kg = document.getElementById('berat').value;
+          if (m > 0 && kg > 0) document.getElementById('bmi').value = (kg / (m * m)).toFixed(2);
+        }
+        document.getElementById('tinggi').addEventListener('input', hitungBmi);
+        document.getElementById('berat').addEventListener('input', hitungBmi);
+      </script>
+    </section>
+
+    <div class="span-5 stack">
+      {% if info.importance %}
+      <section class="card lime" aria-labelledby="faktor-title">
+        <h2 id="faktor-title">Faktor Paling Berpengaruh</h2>
+        <p class="sub">Seberapa besar tiap faktor menentukan biaya menurut model.</p>
+        {% for name, v in info.importance %}
+        <div class="bar-row">
+          <span>{{ name }}</span>
+          <div class="bar"><div style="width: {{ '%.1f'|format(v * 100) }}%"></div></div>
+          <span>{{ '%.0f'|format(v * 100) }}%</span>
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      <section class="card dark" aria-labelledby="model-title">
+        <h2 id="model-title">Model yang dibandingkan</h2>
+        <p class="sub">R&sup2; di {{ info.n_test }} data uji, setelah tuning.</p>
+        <ul class="models">
           {% for name, m in info.metrics.items() %}
           {% set b = info.metrics_baseline[name] %}
-          <tr class="{{ 'best' if name == info.best_model else '' }}">
-            <td>{{ name }}</td>
-            <td>{{ "{:,.2f}".format(b.RMSE) }}</td><td>{{ "{:,.2f}".format(m.RMSE) }}</td>
-            <td>{{ "%.4f"|format(b.R2) }}</td><td>{{ "%.4f"|format(m.R2) }}</td>
-            <td>{{ "%.4f"|format(info.cv_scores[name].CV_R2) }}</td>
-          </tr>
+          <li>
+            <span class="name">{{ name }}{% if name == info.best_model %}<span class="tag">Dipakai</span>{% endif %}</span>
+            <span class="r2">{{ "%.3f"|format(m.R2) }}</span>
+            <span class="meta">Sebelum tuning {{ "%.3f"|format(b.R2) }} &middot; RMSE ${{ "{:,.0f}".format(m.RMSE) }}</span>
+          </li>
           {% endfor %}
-        </table>
-        <p class="note">Baris hijau adalah model yang digunakan untuk prediksi (CV R&sup2; tertinggi, 5-fold di data latih).</p>
-        <h3>Hyperparameter Terbaik</h3>
-        <table>
-          <tr><th>Model</th><th>Parameter</th></tr>
-          {% for name, p in info.best_params.items() %}
-          <tr><td>{{ name }}</td><td>{% for k, v in p.items() %}{{ k.replace('reg__', '') }}={{ v }}{{ ', ' if not loop.last }}{% endfor %}</td></tr>
-          {% endfor %}
-        </table>
-      </div>
-
-      <div class="panel">
-        <h3>Form Prediksi Biaya Asuransi</h3>
-        {% if error %}<p class="error">{{ error }}</p>{% endif %}
-        <form action="/asuransi/result/" method="POST">
-          <label>Umur (age)</label>
-          <input type="number" name="age" min="18" max="100" required>
-          <label>Jenis Kelamin (sex)</label>
-          <select name="sex"><option value="male">Male</option><option value="female">Female</option></select>
-          <label>BMI</label>
-          <input type="number" step="0.01" name="bmi" min="10" max="60" required>
-          <label>Jumlah Anak (children)</label>
-          <input type="number" name="children" min="0" max="10" required>
-          <label>Perokok (smoker)</label>
-          <select name="smoker"><option value="no">No</option><option value="yes">Yes</option></select>
-          <label>Wilayah (region)</label>
-          <select name="region">
-            <option value="northeast">Northeast</option><option value="northwest">Northwest</option>
-            <option value="southeast">Southeast</option><option value="southwest">Southwest</option>
-          </select>
-          <button type="reset" class="btn grey">Reset</button>
-          <button type="submit" class="btn">Prediksi</button>
-        </form>
-      </div>
+        </ul>
+        <p class="note">Model dipilih dari R&sup2; cross-validation tertinggi (5-fold, data latih), bukan dari data uji.</p>
+      </section>
     </div>
-    <footer>Praktikum Penambangan Data &ndash; Model Deployment dengan Flask</footer>
-  </div>
+  </main>
+
+  <footer>Praktikum Penambangan Data &ndash; Model Deployment dengan Flask</footer>
+</div>
 </body>
 </html>

@@ -61,3 +61,31 @@ def test_invalid_input(client):
     assert client.post('/asuransi/result/', data=make_form(bmi='')).status_code == 400
     assert client.post('/asuransi/result/', data=make_form(age=500)).status_code == 400
     assert client.post('/asuransi/result/', data=make_form(region='mars')).status_code == 400
+
+
+def test_what_if_quit_smoking(client):
+    # perokok dengan BMI tinggi mendapat 3 skenario, dan berhenti merokok harus lebih murah
+    html = client.post('/asuransi/result/', data=make_form(smoker='yes', bmi=32)).get_data(as_text=True)
+    assert 'Bagaimana Jika' in html
+    assert 'Berhenti merokok + BMI normal' in html
+    assert 'hemat $' in html
+
+
+def test_no_what_if_for_healthy_profile(client):
+    html = client.post('/asuransi/result/', data=make_form(smoker='no', bmi=22)).get_data(as_text=True)
+    assert 'Bagaimana Jika' not in html
+
+
+def test_prediction_range(client):
+    html = client.post('/asuransi/result/', data=make_form()).get_data(as_text=True)
+    lo, hi = [float(x.split('$ ')[1].replace(',', ''))
+              for x in html.split('class="range">Kisaran: ')[1].split('</p>')[0].split('&ndash;')]
+    assert lo <= hi
+
+
+def test_feature_importance(client):
+    # wilayah digabung, total tetap 100%; merokok faktor terbesar (sama dengan test_smoker_costs_more)
+    names = [n for n, _ in info['importance']]
+    assert len(names) == 6 and names[0] == 'Status perokok'
+    assert abs(sum(v for _, v in info['importance']) - 1) < 1e-6
+    assert 'Faktor Paling Berpengaruh' in client.get('/asuransi/').get_data(as_text=True)

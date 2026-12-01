@@ -3,38 +3,71 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hasil Prediksi Biaya Asuransi</title>
+  <title>Hasil Estimasi Biaya Asuransi</title>
   {% include 'base_style.html' %}
 </head>
 <body>
-  <div class="sidebar">
-    <h2>INSURANCE<br>PREDICTION</h2>
-    <hr>
-    <a href="/asuransi/">&#9632; Dashboard</a>
-  </div>
-  <div class="main">
-    <h1>Hasil Prediksi Biaya Asuransi</h1>
-    <div class="row">
-      <div class="panel">
-        <h3>Data Input</h3>
-        <table>
-          <tr><td>Umur</td><td>{{ age }} tahun</td></tr>
-          <tr><td>Jenis Kelamin</td><td>{{ sex }}</td></tr>
-          <tr><td>BMI</td><td>{{ bmi }} ({{ bmi_cat }})</td></tr>
-          <tr><td>Jumlah Anak</td><td>{{ children }}</td></tr>
-          <tr><td>Perokok</td><td>{{ smoker }}</td></tr>
-          <tr><td>Wilayah</td><td>{{ region }}</td></tr>
-        </table>
-      </div>
-      <div class="panel result-box">
-        <h3>Estimasi Biaya Asuransi per Tahun</h3>
-        <div class="price">$ {{ prediction }}</div>
-        <p class="note">Diprediksi menggunakan model {{ info.best_model }}
-          (R&sup2; = {{ info.metrics[info.best_model].R2 }})</p>
-        <a href="/asuransi/" class="btn">&larr; Prediksi Lagi</a>
-      </div>
-    </div>
-    <footer>Praktikum Penambangan Data &ndash; Model Deployment dengan Flask</footer>
-  </div>
+<div class="shell">
+  <header class="top">
+    <a class="brand" href="/asuransi/">Prediksi Asuransi<small>Biaya kesehatan per tahun</small></a>
+  </header>
+
+  <main class="grid">
+    <section class="card span-8" aria-labelledby="hasil-title">
+      <h2 id="hasil-title">Estimasi Biaya Asuransi per Tahun</h2>
+      {% set whole, cents = prediction.split('.') %}
+      <div class="price">${{ whole }}<span>.{{ cents }}</span></div>
+      {% if pred_range %}
+      <p class="range">Kisaran: $ {{ "{:,.2f}".format(pred_range[0]) }} &ndash; $ {{ "{:,.2f}".format(pred_range[1]) }}</p>
+      <p class="note">80% dari {{ n_trees }} pohon Random Forest memprediksi di rentang ini.
+        Dihitung dengan model {{ info.best_model }} (R&sup2; {{ info.metrics[info.best_model].R2 }}).</p>
+      {% else %}
+      <p class="note">Dihitung dengan model {{ info.best_model }} (R&sup2; {{ info.metrics[info.best_model].R2 }}).</p>
+      {% endif %}
+    </section>
+
+    <section class="card span-4" aria-labelledby="data-title">
+      <h2 id="data-title">Data yang dihitung</h2>
+      <p class="sub">Salah input? Hitung ulang dari form.</p>
+      <dl class="facts">
+        <div><dt>Umur</dt><dd>{{ age }} tahun</dd></div>
+        <div><dt>Jenis kelamin</dt><dd>{{ 'Laki-laki' if sex == 'male' else 'Perempuan' }}</dd></div>
+        <div><dt>BMI</dt><dd>{{ bmi }} &middot; {{ bmi_cat }}</dd></div>
+        <div><dt>Jumlah anak</dt><dd>{{ children }}</dd></div>
+        <div><dt>Merokok</dt><dd>{{ 'Ya' if smoker == 'yes' else 'Tidak' }}</dd></div>
+        <div><dt>Wilayah</dt><dd>{{ region|capitalize }}</dd></div>
+      </dl>
+      <a href="/asuransi/#form" class="btn ghost" style="width: 100%">Hitung ulang</a>
+    </section>
+
+    {% if scenarios %}
+    <section class="card lime span-12" aria-labelledby="sim-title">
+      <h2 id="sim-title">Simulasi: Bagaimana Jika?</h2>
+      <p class="sub">Satu faktor diubah, faktor lain tetap. Ini estimasi model, bukan saran medis.</p>
+      <ul class="scen">
+        <li>
+          <span class="label">Kondisi sekarang<small>$ {{ prediction }}</small></span>
+          <div class="bar now"><div style="width: 100%"></div></div>
+          <span class="same">acuan</span>
+        </li>
+        {% for s in scenarios %}
+        <li>
+          <span class="label">{{ s.label }}<small>$ {{ "{:,.2f}".format(s.cost) }}</small></span>
+          <div class="bar"><div style="width: {{ '%.1f'|format([s.cost / pred_value * 100, 100]|min) }}%"></div></div>
+          {% if s.saving > 0 %}<span class="saving">hemat $ {{ "{:,.2f}".format(s.saving) }}</span>{% else %}<span class="same">tidak lebih murah</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% else %}
+    <section class="card lime span-12">
+      <h2>Dua faktor terbesar sudah di posisi terbaik</h2>
+      <p class="sub" style="margin: 0">Kamu tidak merokok dan BMI-mu di bawah 25. Menurut model, merokok dan BMI adalah penentu biaya terbesar.</p>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer>Praktikum Penambangan Data &ndash; Model Deployment dengan Flask</footer>
+</div>
 </body>
 </html>
