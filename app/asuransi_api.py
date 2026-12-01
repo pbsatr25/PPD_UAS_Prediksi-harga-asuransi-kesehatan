@@ -1,9 +1,10 @@
+import os
 import json
 from pathlib import Path
 
 import joblib
 import numpy as np
-from flask import Flask, request, render_template
+from flask import Flask, request, render_template, redirect, url_for
 
 MODEL_DIR = Path(__file__).resolve().parent.parent / 'models'
 
@@ -17,6 +18,17 @@ with open(MODEL_DIR / 'model_info.json') as f:
 # urutan fitur sama dengan hasil get_dummies saat training:
 # age, bmi, children, sex_male, smoker_yes, region_northwest, region_southeast, region_southwest
 
+# batas input yang diterima (sesuai rentang wajar data)
+SEX = ('male', 'female')
+SMOKER = ('yes', 'no')
+REGION = ('northeast', 'northwest', 'southeast', 'southwest')
+
+
+# halaman utama diarahkan ke dashboard
+@app.route('/')
+def home():
+    return redirect(url_for('index'))
+
 
 # halaman dashboard + form input
 @app.route('/asuransi/')
@@ -27,13 +39,22 @@ def index():
 # endpoint prediksi
 @app.route('/asuransi/result/', methods=['POST'])
 def prediction_result():
-    # menerima data dari form
-    age = request.form.get('age')
+    # menerima dan memvalidasi data dari form
+    try:
+        age = int(request.form.get('age', ''))
+        bmi = float(request.form.get('bmi', ''))
+        children = int(request.form.get('children', ''))
+    except ValueError:
+        return render_template('index.html', info=info,
+                               error='Umur, BMI, dan jumlah anak harus berupa angka.'), 400
     sex = request.form.get('sex')
-    bmi = request.form.get('bmi')
-    children = request.form.get('children')
     smoker = request.form.get('smoker')
     region = request.form.get('region')
+
+    if not (18 <= age <= 100 and 10 <= bmi <= 60 and 0 <= children <= 10) \
+            or sex not in SEX or smoker not in SMOKER or region not in REGION:
+        return render_template('index.html', info=info,
+                               error='Input di luar rentang yang valid.'), 400
 
     # ubah input menjadi format fitur yang sama dengan saat training
     data = [
@@ -52,12 +73,11 @@ def prediction_result():
     pred = float(model.predict(X_input)[0])
 
     # kategori BMI untuk informasi tambahan
-    b = float(bmi)
-    if b < 18.5:
+    if bmi < 18.5:
         bmi_cat = 'Underweight'
-    elif b < 25:
+    elif bmi < 25:
         bmi_cat = 'Normal'
-    elif b < 30:
+    elif bmi < 30:
         bmi_cat = 'Overweight'
     else:
         bmi_cat = 'Obesitas'
@@ -68,5 +88,6 @@ def prediction_result():
 
 
 if __name__ == '__main__':
-    #app.run(host='127.0.0.1', port='5001')
-    app.run(debug=True)
+    # PORT diisi otomatis oleh hosting (Render); di laptop default 5000
+    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)),
+            debug=os.environ.get('FLASK_DEBUG') == '1')
