@@ -29,4 +29,12 @@
   .result-box .price { font-size: 40px; font-weight: bold; color: #1cc88a; margin: 10px 0; }
   .note { font-size: 12px; color: #858796; }
   footer { text-align: center; font-size: 12px; color: #858796; margin-top: 10px; }
+  .error { background: #fdecea; color: #e74a3b; border-radius: 5px; padding: 8px 10px; font-size: 13px; }
+  @media (max-width: 900px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; min-height: auto; }
+    .cards { grid-template-columns: 1fr 1fr; }
+    .row { grid-template-columns: 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
 </style>

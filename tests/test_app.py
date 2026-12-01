@@ -47,3 +47,17 @@ def test_smoker_costs_more(client):
         return float(text.replace(',', ''))
 
     assert price('yes') > price('no')
+
+
+
+def test_root_redirect(client):
+    r = client.get('/')
+    assert r.status_code == 302
+    assert r.headers['Location'].endswith('/asuransi/')
+
+
+def test_invalid_input(client):
+    # input kosong / di luar rentang tidak boleh membuat server error 500
+    assert client.post('/asuransi/result/', data=make_form(bmi='')).status_code == 400
+    assert client.post('/asuransi/result/', data=make_form(age=500)).status_code == 400
+    assert client.post('/asuransi/result/', data=make_form(region='mars')).status_code == 400

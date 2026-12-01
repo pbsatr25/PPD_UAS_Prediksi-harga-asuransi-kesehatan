@@ -93,7 +93,7 @@ if __name__ == '__main__':
         'max_depth': [None, 3, 4, 5, 6, 7, 8, 10, 12, 15],
         'min_samples_split': [2, 5, 10, 20, 40],
         'min_samples_leaf': [1, 2, 4, 8, 16, 30],
-        'criterion': ['squared_error', 'friedman_mse', 'absolute_error'],
+        'criterion': ['squared_error', 'absolute_error'],
     }
 
     rf_dist = {

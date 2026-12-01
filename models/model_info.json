@@ -53,7 +53,7 @@
         "Decision Tree": {
             "CV_R2": 0.8385,
             "CV_RMSE": 4514.4295,
-            "n_kandidat": 900
+            "n_kandidat": 600
         },
         "Random Forest": {
             "CV_R2": 0.8464,

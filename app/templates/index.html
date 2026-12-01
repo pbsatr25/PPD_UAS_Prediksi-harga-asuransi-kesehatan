@@ -2,6 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard Prediksi Biaya Asuransi</title>
   {% include 'base_style.html' %}
 </head>
@@ -48,6 +49,7 @@
 
       <div class="panel">
         <h3>Form Prediksi Biaya Asuransi</h3>
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
         <form action="/asuransi/result/" method="POST">
           <label>Umur (age)</label>
           <input type="number" name="age" min="18" max="100" required>
